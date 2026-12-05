@@ -55,7 +55,6 @@
         <div class="max-w-4xl mx-auto flex flex-col sm:flex-row gap-2 items-stretch sm:items-center justify-between">
           <div class="flex items-center gap-2 text-xs">
             <span class="text-neutral-400">Ubicación:</span>
-            <!-- Selector normal cuando no viene de QR -->
             <select id="table-select" class="bg-neutral-800 text-yellow-400 font-bold px-2.5 py-1 rounded-md border border-neutral-700">
               <option value="Para llevar">Para llevar / Domicilio</option>
               <option value="Mesa 1">Mesa 1</option>
@@ -67,7 +66,6 @@
               <option value="Mesa 7">Mesa 7</option>
               <option value="Mesa 8">Mesa 8</option>
             </select>
-            <!-- Etiqueta fija bloqueada cuando viene de QR de mesa -->
             <span id="locked-table-badge" class="hidden bg-yellow-400 text-neutral-950 font-black px-3 py-1 rounded-md text-xs flex items-center gap-1">
               <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> <span id="locked-table-text"></span>
             </span>
@@ -107,57 +105,55 @@
   </div>
 
   <!-- ==================== MODAL PRODUCTO EN GRANDE ==================== -->
-  <div id="product-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-    <div class="bg-neutral-900 border border-neutral-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden my-auto">
-      <div class="relative">
-        <img id="modal-prod-img" src="" alt="" class="w-full h-56 sm:h-64 object-cover" />
+  <div id="product-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-neutral-900 border border-neutral-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="relative flex-shrink-0">
+        <img id="modal-prod-img" src="" alt="" class="w-full h-48 sm:h-56 object-cover" />
         <button onclick="closeProductModal()" class="absolute top-3 right-3 bg-black/70 text-white p-2 rounded-full hover:bg-black">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="p-5">
-        <h2 id="modal-prod-name" class="text-2xl font-black text-yellow-400"></h2>
-        <p id="modal-prod-desc" class="text-sm text-neutral-300 mt-1.5 leading-relaxed"></p>
+      
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <div>
+          <h2 id="modal-prod-name" class="text-2xl font-black text-yellow-400"></h2>
+          <p id="modal-prod-desc" class="text-sm text-neutral-300 mt-1 leading-relaxed"></p>
+        </div>
 
-        <!-- Selección de Variante / Carne -->
-        <div class="mt-4">
+        <!-- 1. Selección de Variante / Carne -->
+        <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">1. Elige tu opción:</label>
           <div id="modal-variants-grid" class="grid grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- Instrucciones Especiales (Sin cebolla, sin queso, etc.) -->
-        <div class="mt-4">
-          <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
-            2. ¿Alguna indicación para cocina? (Opcional)
-          </label>
-          <div id="quick-notes-chips" class="flex flex-wrap gap-1.5 mb-2">
-            <button type="button" onclick="toggleQuickNote('Sin cebolla')" class="quick-chip text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 px-2.5 py-1 rounded-lg transition">Sin cebolla</button>
-            <button type="button" onclick="toggleQuickNote('Sin tomate')" class="quick-chip text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 px-2.5 py-1 rounded-lg transition">Sin tomate</button>
-            <button type="button" onclick="toggleQuickNote('Sin chipotle')" class="quick-chip text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 px-2.5 py-1 rounded-lg transition">Sin chipotle</button>
-            <button type="button" onclick="toggleQuickNote('Sin mayonesa')" class="quick-chip text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 px-2.5 py-1 rounded-lg transition">Sin mayonesa</button>
-            <button type="button" onclick="toggleQuickNote('Sin queso')" class="quick-chip text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 px-2.5 py-1 rounded-lg transition">Sin queso</button>
-            <button type="button" onclick="toggleQuickNote('Sin piña')" class="quick-chip text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 px-2.5 py-1 rounded-lg transition">Sin piña</button>
+        <!-- 2. Cantidad (arriba de las notas para personalizar cada pieza) -->
+        <div class="flex items-center justify-between bg-neutral-800/50 p-3 rounded-2xl border border-neutral-800">
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-neutral-300">2. Cantidad</span>
+            <span class="text-[11px] text-neutral-400">Si pides 2 o más, personaliza cada una abajo</span>
           </div>
-          <input
-            id="modal-custom-notes"
-            type="text"
-            placeholder="Escribe aquí otra indicación (ej. carne bien cocida, aderezo aparte)..."
-            class="w-full bg-neutral-800 border border-neutral-700 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-yellow-400"
-          />
+          <div class="flex items-center bg-neutral-900 rounded-xl p-1 border border-neutral-700">
+            <button type="button" onclick="changeModalQty(-1)" class="p-2 text-neutral-300 hover:text-white"><i data-lucide="minus" class="w-4 h-4"></i></button>
+            <span id="modal-qty" class="px-3.5 font-black text-base text-yellow-400">1</span>
+            <button type="button" onclick="changeModalQty(1)" class="p-2 text-neutral-300 hover:text-white"><i data-lucide="plus" class="w-4 h-4"></i></button>
+          </div>
         </div>
 
-        <!-- Cantidad y Botón Agregar -->
-        <div class="mt-5 flex items-center gap-3">
-          <div class="flex items-center bg-neutral-800 rounded-xl p-1 border border-neutral-700">
-            <button onclick="changeModalQty(-1)" class="p-2 text-neutral-300 hover:text-white"><i data-lucide="minus" class="w-4 h-4"></i></button>
-            <span id="modal-qty" class="px-3 font-bold text-base">1</span>
-            <button onclick="changeModalQty(1)" class="p-2 text-neutral-300 hover:text-white"><i data-lucide="plus" class="w-4 h-4"></i></button>
-          </div>
-          <button onclick="confirmAddToCart()" class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-neutral-950 font-black py-3.5 px-5 rounded-xl flex items-center justify-between transition">
-            <span>Agregar al pedido</span>
-            <span id="modal-btn-total">$0.00</span>
-          </button>
+        <!-- 3. Contenedor dinámico de notas por unidad -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
+            3. Indicaciones para cocina (Opcional):
+          </label>
+          <div id="unit-notes-container" class="space-y-3"></div>
         </div>
+      </div>
+
+      <!-- Footer fijo del Modal -->
+      <div class="p-4 bg-neutral-950 border-t border-neutral-800 flex-shrink-0">
+        <button onclick="confirmAddToCart()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-neutral-950 font-black py-3.5 px-5 rounded-xl flex items-center justify-between transition">
+          <span>Agregar al pedido</span>
+          <span id="modal-btn-total">$0.00</span>
+        </button>
       </div>
     </div>
   </div>
@@ -312,13 +308,13 @@
 
   <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
   <script>
-    // 1. Conexión a Supabase
     const SUPABASE_URL = 'https://kqgtyzsxwrkomdtuktkk.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_on1rkqvAIhSQonTODdk5fA_qTpEo_8H';
     const KITCHEN_PIN = '1234';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Estado Global
+    const QUICK_OPTIONS = ['Sin cebolla', 'Sin tomate', 'Sin chipotle', 'Sin mayonesa', 'Sin queso', 'Sin piña'];
+
     let categories = [];
     let products = [];
     let activeCategory = 'all';
@@ -326,12 +322,12 @@
     let selectedProduct = null;
     let selectedVariant = null;
     let modalQty = 1;
+    let unitNotes = ['']; // Array de notas por unidad [nota1, nota2, ...]
     let activeOrder = null;
     let generatedTicket = null;
     let kitchenUnlocked = false;
     let lockedTable = null;
 
-    // Inicializar al cargar
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       const params = new URLSearchParams(window.location.search);
@@ -420,48 +416,85 @@
       if (!selectedProduct) return;
       selectedVariant = selectedProduct.pl_variants[0] || null;
       modalQty = 1;
+      unitNotes = [''];
 
       document.getElementById('modal-prod-img').src = selectedProduct.image_url;
       document.getElementById('modal-prod-name').innerText = selectedProduct.name;
       document.getElementById('modal-prod-desc').innerText = selectedProduct.description || '';
       document.getElementById('modal-qty').innerText = modalQty;
-      document.getElementById('modal-custom-notes').value = '';
-
-      // Resetear chips rápidos
-      document.querySelectorAll('.quick-chip').forEach(btn => {
-        btn.classList.remove('bg-yellow-400', 'text-neutral-950', 'font-bold', 'border-yellow-400');
-        btn.classList.add('bg-neutral-800', 'text-neutral-300', 'border-neutral-700');
-      });
 
       renderModalVariants();
+      renderUnitNotesInputs();
       updateModalTotal();
       document.getElementById('product-modal').classList.remove('hidden');
       lucide.createIcons();
     }
 
-    function toggleQuickNote(noteText) {
-      const input = document.getElementById('modal-custom-notes');
-      let current = input.value.split(',').map(s => s.trim()).filter(Boolean);
-      const existsIdx = current.findIndex(s => s.toLowerCase() === noteText.toLowerCase());
+    // Renderizar cajas individuales de notas por cada unidad pedida
+    function renderUnitNotesInputs() {
+      const container = document.getElementById('unit-notes-container');
+      let html = '';
 
+      for (let i = 0; i < modalQty; i++) {
+        const currentNote = unitNotes[i] || '';
+        const activeList = currentNote.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+        const title = modalQty > 1
+          ? `<span class="text-xs font-black text-yellow-400">${selectedProduct.name} #${i + 1}</span> <span class="text-[11px] text-neutral-400">(${currentNote ? currentNote : 'Con todo'})</span>`
+          : `<span class="text-xs font-bold text-neutral-300">Preparación:</span> <span class="text-[11px] text-yellow-400">${currentNote ? currentNote : 'Con todo'}</span>`;
+
+        const chipsHtml = QUICK_OPTIONS.map(opt => {
+          const isSelected = activeList.includes(opt.toLowerCase());
+          const cls = isSelected
+            ? 'bg-yellow-400 text-neutral-950 font-bold border-yellow-400'
+            : 'bg-neutral-900 hover:bg-neutral-700 text-neutral-300 border-neutral-700';
+          return `<button type="button" onclick="toggleUnitQuickNote(${i}, '${opt}')" class="text-[11px] border px-2 py-1 rounded-lg transition ${cls}">${opt}</button>`;
+        }).join('');
+
+        html += `
+          <div class="bg-neutral-800/60 border border-neutral-700/80 p-3 rounded-2xl space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1">${title}</div>
+            <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
+            <input
+              type="text"
+              value="${currentNote.replace(/"/g, '&quot;')}"
+              oninput="updateUnitTextNote(${i}, this.value)"
+              placeholder="${modalQty > 1 ? `Indicaciones para pieza #${i + 1} (ej. con todo, extra chipotle)...` : 'Otra indicación (ej. extra chipotle, bien cocida)...'}"
+              class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-yellow-400"
+            />
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function toggleUnitQuickNote(unitIdx, noteText) {
+      let current = (unitNotes[unitIdx] || '').split(',').map(s => s.trim()).filter(Boolean);
+      const existsIdx = current.findIndex(s => s.toLowerCase() === noteText.toLowerCase());
       if (existsIdx >= 0) {
         current.splice(existsIdx, 1);
       } else {
         current.push(noteText);
       }
-      input.value = current.join(', ');
+      unitNotes[unitIdx] = current.join(', ');
+      renderUnitNotesInputs();
+    }
 
-      // Actualizar estilo visual de los chips
-      document.querySelectorAll('.quick-chip').forEach(btn => {
-        const active = current.some(s => s.toLowerCase() === btn.innerText.toLowerCase());
-        if (active) {
-          btn.classList.add('bg-yellow-400', 'text-neutral-950', 'font-bold', 'border-yellow-400');
-          btn.classList.remove('bg-neutral-800', 'text-neutral-300', 'border-neutral-700');
-        } else {
-          btn.classList.remove('bg-yellow-400', 'text-neutral-950', 'font-bold', 'border-yellow-400');
-          btn.classList.add('bg-neutral-800', 'text-neutral-300', 'border-neutral-700');
-        }
-      });
+    function updateUnitTextNote(unitIdx, val) {
+      unitNotes[unitIdx] = val;
+      // Actualizar solo el estado visual de los chips sin perder el foco del input
+      renderUnitNotesInputsPreserveFocus(unitIdx, val);
+    }
+
+    function renderUnitNotesInputsPreserveFocus(focusedIdx, val) {
+      const container = document.getElementById('unit-notes-container');
+      const inputs = container.querySelectorAll('input[type="text"]');
+      const cursorPos = inputs[focusedIdx]?.selectionStart || val.length;
+      renderUnitNotesInputs();
+      const newInputs = container.querySelectorAll('input[type="text"]');
+      if (newInputs[focusedIdx]) {
+        newInputs[focusedIdx].focus();
+        newInputs[focusedIdx].setSelectionRange(cursorPos, cursorPos);
+      }
     }
 
     function renderModalVariants() {
@@ -481,8 +514,15 @@
     }
 
     function changeModalQty(delta) {
-      modalQty = Math.max(1, modalQty + delta);
+      const newQty = Math.max(1, modalQty + delta);
+      if (newQty > modalQty) {
+        while (unitNotes.length < newQty) unitNotes.push('');
+      } else if (newQty < modalQty) {
+        unitNotes = unitNotes.slice(0, newQty);
+      }
+      modalQty = newQty;
       document.getElementById('modal-qty').innerText = modalQty;
+      renderUnitNotesInputs();
       updateModalTotal();
     }
 
@@ -495,24 +535,28 @@
       document.getElementById('product-modal').classList.add('hidden');
     }
 
+    // Agregar al carrito agrupando las piezas que tengan exactamente la misma preparación
     function confirmAddToCart() {
       if (!selectedProduct || !selectedVariant) return;
-      const notes = document.getElementById('modal-custom-notes').value.trim();
-      // Diferenciar items si tienen notas distintas (ej. una hamburguesa sin cebolla y otra normal)
-      const key = `${selectedProduct.id}-${selectedVariant.id}-${notes.toLowerCase()}`;
-      const existing = cart.find(i => i.key === key);
-      if (existing) {
-        existing.quantity += modalQty;
-      } else {
-        cart.push({
-          key,
-          product_name: selectedProduct.name,
-          variant_name: selectedVariant.name,
-          unit_price: Number(selectedVariant.price),
-          quantity: modalQty,
-          notes: notes
-        });
+
+      for (let i = 0; i < modalQty; i++) {
+        const note = (unitNotes[i] || '').trim();
+        const key = `${selectedProduct.id}-${selectedVariant.id}-${note.toLowerCase()}`;
+        const existing = cart.find(item => item.key === key);
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          cart.push({
+            key,
+            product_name: selectedProduct.name,
+            variant_name: selectedVariant.name,
+            unit_price: Number(selectedVariant.price),
+            quantity: 1,
+            notes: note
+          });
+        }
       }
+
       closeProductModal();
       updateCartUI();
     }
@@ -568,7 +612,9 @@
           <div>
             <h4 class="font-bold text-sm text-white">${item.product_name}</h4>
             <p class="text-xs text-neutral-400">${item.variant_name} • $${item.unit_price}</p>
-            ${item.notes ? `<p class="text-xs font-bold text-yellow-400 mt-1">⚠️ ${item.notes}</p>` : ''}
+            ${item.notes
+              ? `<p class="text-xs font-bold text-yellow-400 mt-1">⚠️ ${item.notes}</p>`
+              : `<p class="text-[11px] text-neutral-500 mt-0.5">✓ Con todo</p>`}
           </div>
           <div class="flex items-center gap-2">
             <button onclick="changeCartItemQty(${idx}, -1)" class="bg-neutral-700 px-2.5 py-1 rounded-lg font-bold">-</button>
@@ -702,7 +748,7 @@
       if (!generatedTicket) return;
       const phone = '522282549568';
       const lines = generatedTicket.pl_order_items.map(
-        i => `• ${i.quantity}x ${i.product_name} (${i.variant_name})${i.notes ? ` [⚠️ ${i.notes}]` : ''} - $${(i.quantity * Number(i.unit_price)).toFixed(2)}`
+        i => `• ${i.quantity}x ${i.product_name} (${i.variant_name})${i.notes ? ` [⚠️ ${i.notes}]` : ' [Con todo]'} - $${(i.quantity * Number(i.unit_price)).toFixed(2)}`
       ).join('\n');
       const text = `🍔 *PAPA LOCA BURGER* 🌭\n🎟️ *TICKET:* ${generatedTicket.ticket_code}\n📍 *Ubicación:* ${generatedTicket.table_or_type}\n\n*Detalle:*\n${lines}\n\n💰 *TOTAL ACUMULADO: $${Number(generatedTicket.total_amount).toFixed(2)}*`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
@@ -811,7 +857,9 @@
                         <span>⚠️</span>
                         <span>${i.notes}</span>
                       </div>
-                    ` : ''}
+                    ` : `
+                      <div class="mt-1 ml-5 text-[11px] text-green-400/80 font-semibold">✓ Con todo</div>
+                    `}
                   </div>
                 `).join('')}
               </div>
