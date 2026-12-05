@@ -15,8 +15,6 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media print {
       body * { visibility: hidden; }
       #qr-print-area, #qr-print-area * { visibility: visible; }
@@ -81,8 +79,8 @@
         <p id="ticket-search-msg" class="max-w-4xl mx-auto text-xs text-yellow-400 mt-1 hidden"></p>
       </div>
 
-      <!-- Pestañas de Categorías -->
-      <div id="category-tabs" class="max-w-4xl mx-auto px-4 py-2.5 flex gap-2 overflow-x-auto no-scrollbar"></div>
+      <!-- Pestañas de Categorías en cuadrícula de 2 columnas en móvil -->
+      <div id="category-tabs" class="max-w-4xl mx-auto px-4 py-2.5 grid grid-cols-2 sm:flex sm:flex-wrap gap-2"></div>
     </header>
 
     <!-- Catálogo de Productos -->
@@ -217,7 +215,7 @@
                 type="number"
                 min="0"
                 step="1"
-                placeholder="Escribe cantidad en pesos (ej. 30)"
+                placeholder="Escribe cantidad en pesos"
                 oninput="updateCartTotalsDisplay()"
                 class="w-full bg-neutral-900 border border-neutral-700 rounded-xl pl-7 pr-3 py-2 text-xs text-white focus:outline-none focus:border-yellow-400"
               />
@@ -251,7 +249,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL TICKET GENERADO (LETRA GRANDE Y ALTA LEGIBILIDAD) ==================== -->
+  <!-- ==================== MODAL TICKET GENERADO ==================== -->
   <div id="ticket-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="w-full max-w-md space-y-3 my-auto">
       
@@ -266,7 +264,7 @@
         </p>
       </div>
 
-      <!-- DISEÑO DEL TICKET IMPRIMIBLE / CAPTURABLE (GRANDE Y CLARO PARA CELULAR) -->
+      <!-- DISEÑO DEL TICKET IMPRIMIBLE / CAPTURABLE -->
       <div id="printable-ticket" class="bg-white text-neutral-950 p-6 sm:p-7 rounded-3xl shadow-2xl border-t-8 border-yellow-400">
         <div class="text-center border-b-2 border-dashed border-neutral-300 pb-5">
           <h2 class="font-black text-2xl tracking-tight text-neutral-950">PAPA LOCA BURGER</h2>
@@ -289,10 +287,8 @@
           <p id="ticket-display-address" class="hidden text-sm font-bold text-neutral-700 mt-2 bg-neutral-100 p-2 rounded-xl"></p>
         </div>
 
-        <!-- Lista de productos en letra grande -->
         <div id="ticket-display-items" class="py-5 border-b-2 border-dashed border-neutral-300 space-y-3.5 text-base"></div>
 
-        <!-- Totales en letra grande -->
         <div class="pt-4 space-y-2">
           <div id="ticket-tip-row" class="hidden flex justify-between items-center text-base text-neutral-700">
             <span class="font-bold">Propina incluida:</span>
@@ -309,7 +305,7 @@
         </p>
       </div>
 
-      <!-- BOTONES DE ACCIÓN (WhatsApp solo aparece si es Para llevar / Domicilio) -->
+      <!-- BOTONES DE ACCIÓN -->
       <div id="ticket-actions-grid" class="grid grid-cols-1 gap-2.5">
         <button onclick="downloadTicketImage()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-neutral-950 font-black py-4 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg">
           <i data-lucide="download" class="w-5 h-5"></i> Guardar Imagen del Ticket
@@ -327,15 +323,15 @@
 
   <!-- ==================== VISTA COCINA / ADMIN ==================== -->
   <div id="kitchen-view" class="hidden min-h-screen pb-12">
-    <!-- Login PIN -->
+    <!-- Login PIN (Sin pistas del PIN por defecto) -->
     <div id="kitchen-login" class="min-h-screen flex items-center justify-center p-4">
       <form onsubmit="checkKitchenPin(event)" class="bg-neutral-900 border border-neutral-800 p-6 rounded-3xl w-full max-w-xs text-center space-y-4">
         <div class="bg-yellow-400/10 text-yellow-400 w-12 h-12 rounded-2xl flex items-center justify-center mx-auto">
           <i data-lucide="lock" class="w-6 h-6"></i>
         </div>
         <h2 class="font-black text-lg">Acceso Cocina y Admin</h2>
-        <input id="kitchen-pin-input" type="password" placeholder="PIN (1234)" class="w-full bg-neutral-800 border border-neutral-700 rounded-xl px-4 py-3 text-center text-lg tracking-widest" />
-        <button type="submit" class="w-full bg-yellow-400 text-neutral-950 font-black py-3 rounded-xl">Entrar</button>
+        <input id="kitchen-pin-input" type="password" inputmode="numeric" placeholder="Ingresa tu PIN" class="w-full bg-neutral-800 border border-neutral-700 rounded-xl px-4 py-3 text-center text-lg tracking-widest focus:outline-none focus:border-yellow-400" required />
+        <button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-300 text-neutral-950 font-black py-3 rounded-xl transition">Entrar</button>
         <button type="button" onclick="switchView('client')" class="text-xs text-neutral-400 underline block mx-auto">Volver al menú</button>
       </form>
     </div>
@@ -353,7 +349,7 @@
               <i data-lucide="chef-hat" class="w-4 h-4"></i> Pedidos (<span id="orders-count">0</span>)
             </button>
             <button onclick="switchKitchenTab('menu')" id="tab-btn-menu" class="px-3 py-2 rounded-xl text-xs font-bold bg-neutral-800 flex items-center gap-1.5">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i> Menú / Precios
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> Menú / Admin
             </button>
             <button onclick="switchKitchenTab('qr')" id="tab-btn-qr" class="px-3 py-2 rounded-xl text-xs font-bold bg-neutral-800 flex items-center gap-1.5">
               <i data-lucide="qr-code" class="w-4 h-4"></i> QRs Mesas
@@ -366,8 +362,25 @@
         <!-- Tab 1: Pedidos -->
         <div id="kitchen-tab-orders" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-        <!-- Tab 2: Admin Menú -->
+        <!-- Tab 2: Admin Menú y Seguridad -->
         <div id="kitchen-tab-menu" class="hidden space-y-8">
+          <!-- Sección Seguridad: Cambiar PIN -->
+          <form onsubmit="changeAdminPin(event)" class="bg-neutral-900 border border-neutral-800 p-5 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-4">
+            <div class="flex-1">
+              <h2 class="font-black text-yellow-400 flex items-center gap-2">
+                <i data-lucide="key-round" class="w-4 h-4"></i> Seguridad: Cambiar PIN de Acceso
+              </h2>
+              <p class="text-xs text-neutral-400 mt-1">Actualiza la contraseña para entrar a Cocina y Administración en todos los dispositivos.</p>
+            </div>
+            <div class="flex gap-2">
+              <input id="new-pin-input" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Nuevo PIN (4-8 dígitos)" class="bg-neutral-800 border border-neutral-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-400" required />
+              <button type="submit" id="btn-save-pin" class="bg-yellow-400 hover:bg-yellow-300 text-neutral-950 font-black px-4 py-2.5 rounded-xl text-xs whitespace-nowrap transition">
+                Actualizar PIN
+              </button>
+            </div>
+          </form>
+
+          <!-- Formulario Agregar Producto -->
           <form onsubmit="createNewProduct(event)" class="bg-neutral-900 border border-neutral-800 p-5 rounded-2xl space-y-4">
             <h2 class="font-black text-yellow-400">Agregar Nuevo Producto</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -406,7 +419,6 @@
   <script>
     const SUPABASE_URL = 'https://kqgtyzsxwrkomdtuktkk.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_on1rkqvAIhSQonTODdk5fA_qTpEo_8H';
-    const KITCHEN_PIN = '1234';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const QUICK_OPTIONS = ['Sin cebolla', 'Sin tomate', 'Sin chipotle', 'Sin mayonesa', 'Sin queso', 'Sin piña'];
@@ -460,9 +472,9 @@
 
     function renderCategoryTabs() {
       const container = document.getElementById('category-tabs');
-      let html = `<button onclick="filterCategory('all')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory === 'all' ? 'bg-yellow-400 text-neutral-950' : 'bg-neutral-800 text-neutral-300'}">Todo el Menú</button>`;
+      let html = `<button onclick="filterCategory('all')" class="px-3 py-2 rounded-xl text-xs font-bold text-center transition ${activeCategory === 'all' ? 'bg-yellow-400 text-neutral-950' : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'}">Todo el Menú</button>`;
       categories.forEach(c => {
-        html += `<button onclick="filterCategory(${c.id})" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory === c.id ? 'bg-yellow-400 text-neutral-950' : 'bg-neutral-800 text-neutral-300'}">${c.name}</button>`;
+        html += `<button onclick="filterCategory(${c.id})" class="px-3 py-2 rounded-xl text-xs font-bold text-center transition ${activeCategory === c.id ? 'bg-yellow-400 text-neutral-950' : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'}">${c.name}</button>`;
       });
       container.innerHTML = html;
     }
@@ -663,7 +675,6 @@
       document.getElementById('cart-badge-total').innerText = `$${total.toFixed(2)}`;
     }
 
-    // Buscar Ticket Existente (3 dígitos)
     async function lookupTicket(e) {
       e.preventDefault();
       const code = document.getElementById('existing-ticket-input').value.replace(/\D/g, '').trim();
@@ -683,7 +694,6 @@
       }
     }
 
-    // Carrito Modal y Propina
     function openCartModal() {
       const currentLoc = lockedTable || document.getElementById('table-select').value;
       const addrBox = document.getElementById('delivery-address-box');
@@ -888,7 +898,6 @@
         tipRow.classList.add('hidden');
       }
 
-      // Renderizar cada platillo con letra grande y alto contraste
       document.getElementById('ticket-display-items').innerHTML = (order.pl_order_items || []).map(i => `
         <div class="pb-2 border-b border-neutral-100 last:border-b-0 last:pb-0">
           <div class="flex justify-between items-start gap-3">
@@ -966,11 +975,20 @@
       lucide.createIcons();
     }
 
-    function checkKitchenPin(e) {
+    // Verificar PIN contra la tabla pl_settings de Supabase
+    async function checkKitchenPin(e) {
       e.preventDefault();
-      const val = document.getElementById('kitchen-pin-input').value;
-      if (val === KITCHEN_PIN) {
+      const val = document.getElementById('kitchen-pin-input').value.trim();
+      let validPin = '1234';
+
+      const { data } = await sb.from('pl_settings').select('value').eq('key', 'kitchen_pin').single();
+      if (data && data.value) {
+        validPin = data.value;
+      }
+
+      if (val === validPin) {
         kitchenUnlocked = true;
+        document.getElementById('kitchen-pin-input').value = '';
         document.getElementById('kitchen-login').classList.add('hidden');
         document.getElementById('kitchen-dashboard').classList.remove('hidden');
         initKitchen();
@@ -979,10 +997,35 @@
       }
     }
 
+    // Guardar nuevo PIN desde el panel Administrador
+    async function changeAdminPin(e) {
+      e.preventDefault();
+      const newPin = document.getElementById('new-pin-input').value.trim();
+      if (newPin.length < 4) {
+        alert('El PIN debe tener al menos 4 dígitos.');
+        return;
+      }
+      const btn = document.getElementById('btn-save-pin');
+      btn.disabled = true;
+      btn.innerText = 'Guardando...';
+
+      const { error } = await sb.from('pl_settings').upsert({ key: 'kitchen_pin', value: newPin });
+      btn.disabled = false;
+      btn.innerText = 'Actualizar PIN';
+
+      if (error) {
+        alert('Error al guardar el nuevo PIN: ' + error.message);
+      } else {
+        document.getElementById('new-pin-input').value = '';
+        alert('✅ PIN actualizado correctamente. Úsalo la próxima vez que ingreses.');
+      }
+    }
+
     function initKitchen() {
       loadKitchenOrders();
       loadAdminMenu();
       generateTableQRs();
+      lucide.createIcons();
 
       sb.channel('realtime-orders')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'pl_orders' }, () => {
@@ -1014,6 +1057,7 @@
           ? 'px-3 py-2 rounded-xl text-xs font-bold bg-yellow-400 text-neutral-950 flex items-center gap-1.5'
           : 'px-3 py-2 rounded-xl text-xs font-bold bg-neutral-800 flex items-center gap-1.5';
       });
+      lucide.createIcons();
     }
 
     async function loadKitchenOrders() {
