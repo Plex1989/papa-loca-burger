@@ -42,7 +42,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-reopen-ticket" onclick="reopenLastTicket()" class="hidden bg-green-600/20 border border-green-500 text-green-400 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
-            <i data-lucide="receipt" class="w-3.5 h-3.5"></i> <span id="header-ticket-code"></span>
+            <i data-lucide="receipt" class="w-3.5 h-3.5"></i> #<span id="header-ticket-code"></span>
           </button>
           <button onclick="switchView('kitchen')" class="text-xs bg-neutral-800 hover:bg-neutral-700 text-neutral-300 px-3 py-1.5 rounded-lg border border-neutral-700">
             Cocina / Admin
@@ -72,7 +72,7 @@
           </div>
 
           <form onsubmit="lookupTicket(event)" class="flex items-center gap-1.5">
-            <input id="existing-ticket-input" type="text" placeholder="¿Ya tienes ticket? Ej: PL-482" class="bg-neutral-900 border border-neutral-700 rounded-md px-2.5 py-1 text-xs text-white placeholder-neutral-500 w-48 focus:outline-none focus:border-yellow-400" />
+            <input id="existing-ticket-input" type="tel" maxlength="3" placeholder="¿Ya tienes ticket? Ej: 482" class="bg-neutral-900 border border-neutral-700 rounded-md px-2.5 py-1 text-xs text-white placeholder-neutral-500 w-44 focus:outline-none focus:border-yellow-400" />
             <button type="submit" class="bg-neutral-800 hover:bg-neutral-700 text-yellow-400 px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1">
               <i data-lucide="search" class="w-3.5 h-3.5"></i> Unir
             </button>
@@ -126,7 +126,7 @@
           <div id="modal-variants-grid" class="grid grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- 2. Cantidad (arriba de las notas para personalizar cada pieza) -->
+        <!-- 2. Cantidad -->
         <div class="flex items-center justify-between bg-neutral-800/50 p-3 rounded-2xl border border-neutral-800">
           <div>
             <span class="block text-xs font-bold uppercase tracking-wider text-neutral-300">2. Cantidad</span>
@@ -160,70 +160,166 @@
 
   <!-- ==================== MODAL DEL CARRITO ==================== -->
   <div id="cart-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center">
-    <div class="bg-neutral-900 border border-neutral-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col">
-      <div class="flex justify-between items-center pb-3 border-b border-neutral-800">
+    <div class="bg-neutral-900 border border-neutral-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center pb-3 border-b border-neutral-800 flex-shrink-0">
         <h2 class="text-xl font-black text-white flex items-center gap-2">
           <i data-lucide="shopping-bag" class="w-5 h-5 text-yellow-400"></i> Tu Pedido
         </h2>
         <button onclick="closeCartModal()" class="p-1 text-neutral-400"><i data-lucide="x" class="w-6 h-6"></i></button>
       </div>
 
-      <div id="active-order-banner" class="hidden bg-yellow-400/10 border border-yellow-400/30 rounded-xl p-3 mt-3 text-xs text-yellow-300"></div>
+      <div class="flex-1 overflow-y-auto py-4 space-y-4">
+        <div id="active-order-banner" class="hidden bg-yellow-400/10 border border-yellow-400/30 rounded-xl p-3 text-xs text-yellow-300"></div>
 
-      <div id="cart-items-list" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+        <!-- Lista de productos -->
+        <div id="cart-items-list" class="space-y-3"></div>
 
-      <div class="border-t border-neutral-800 pt-4 space-y-3">
-        <div class="flex justify-between text-base font-black">
+        <!-- Campo Dirección / Nombre (Solo visible si es Para llevar / Domicilio) -->
+        <div id="delivery-address-box" class="hidden bg-neutral-800/50 border border-neutral-700 p-3.5 rounded-2xl space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-yellow-400">
+            📍 Datos para entrega / Para llevar:
+          </label>
+          <input
+            id="delivery-address-input"
+            type="text"
+            placeholder="Tu nombre, calle, número y colonia (o si pasas a recoger)..."
+            class="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-yellow-400"
+          />
+        </div>
+
+        <!-- Sección de Propina -->
+        <div class="bg-neutral-800/50 border border-neutral-700 p-3.5 rounded-2xl space-y-2.5">
+          <div class="flex justify-between items-center">
+            <label class="text-xs font-bold uppercase tracking-wider text-neutral-300">
+              🙌 ¿Deseas agregar propina? (Opcional)
+            </label>
+            <span id="tip-amount-preview" class="text-xs font-black text-yellow-400">$0.00</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="selectTipMode('none')" id="tip-btn-none" class="tip-btn py-2 rounded-xl text-xs font-bold border bg-yellow-400 text-neutral-950 border-yellow-400">
+              Sin propina
+            </button>
+            <button type="button" onclick="selectTipMode('10')" id="tip-btn-10" class="tip-btn py-2 rounded-xl text-xs font-bold border bg-neutral-900 text-neutral-300 border-neutral-700">
+              10%
+            </button>
+            <button type="button" onclick="selectTipMode('15')" id="tip-btn-15" class="tip-btn py-2 rounded-xl text-xs font-bold border bg-neutral-900 text-neutral-300 border-neutral-700">
+              15%
+            </button>
+            <button type="button" onclick="selectTipMode('custom')" id="tip-btn-custom" class="tip-btn py-2 rounded-xl text-xs font-bold border bg-neutral-900 text-neutral-300 border-neutral-700">
+              Otro $
+            </button>
+          </div>
+          <div id="custom-tip-input-wrap" class="hidden pt-1">
+            <div class="relative">
+              <span class="absolute left-3 top-2 text-xs text-neutral-400 font-bold">$</span>
+              <input
+                id="custom-tip-input"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Escribe cantidad en pesos (ej. 30)"
+                oninput="updateCartTotalsDisplay()"
+                class="w-full bg-neutral-900 border border-neutral-700 rounded-xl pl-7 pr-3 py-2 text-xs text-white focus:outline-none focus:border-yellow-400"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Totales y botón confirmar -->
+      <div class="border-t border-neutral-800 pt-3.5 space-y-2 flex-shrink-0">
+        <div class="flex justify-between text-xs text-neutral-400">
+          <span>Consumo de esta orden:</span>
+          <span id="cart-modal-subtotal">$0.00</span>
+        </div>
+        <div class="flex justify-between text-xs text-neutral-400">
+          <span>Propina:</span>
+          <span id="cart-modal-tip">$0.00</span>
+        </div>
+        <div class="flex justify-between text-base font-black pt-1">
           <span>Total de esta orden:</span>
-          <span id="cart-modal-subtotal" class="text-yellow-400">$0.00</span>
+          <span id="cart-modal-order-total" class="text-yellow-400">$0.00</span>
         </div>
         <div id="cart-accumulated-row" class="hidden flex justify-between text-sm font-bold text-green-400">
           <span>Nuevo Total Acumulado:</span>
           <span id="cart-modal-accumulated">$0.00</span>
         </div>
-        <button id="btn-submit-order" onclick="submitOrder()" class="w-full bg-green-500 hover:bg-green-400 text-neutral-950 font-black py-4 rounded-xl text-base transition">
-          Confirmar Pedido y Generar Ticket
+        <button id="btn-submit-order" onclick="submitOrder()" class="w-full bg-green-500 hover:bg-green-400 text-neutral-950 font-black py-4 rounded-xl text-base transition mt-2">
+          Confirmar Pedido y Enviar a Cocina
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL TICKET GENERADO (IMAGEN + WHATSAPP) ==================== -->
-  <div id="ticket-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-sm space-y-4">
-      <div id="printable-ticket" class="bg-white text-neutral-900 p-6 rounded-2xl shadow-2xl font-mono border-t-8 border-yellow-400">
-        <div class="text-center border-b-2 border-dashed border-neutral-300 pb-4">
-          <h2 class="font-black text-xl tracking-tight">PAPA LOCA BURGER</h2>
-          <p class="text-xs text-neutral-500 mt-0.5">¡El mejor sabor a la parrilla!</p>
-          <div class="mt-3 bg-neutral-900 text-yellow-400 py-2 px-4 rounded-xl inline-block">
-            <span class="text-[10px] block uppercase tracking-widest text-neutral-300">Número de Ticket</span>
-            <span id="ticket-display-code" class="text-2xl font-black tracking-wider">PL-000</span>
-          </div>
-          <p id="ticket-display-table" class="text-xs font-bold mt-2 uppercase">Para llevar</p>
+  <!-- ==================== MODAL TICKET GENERADO (LETRA GRANDE Y ALTA LEGIBILIDAD) ==================== -->
+  <div id="ticket-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-md space-y-3 my-auto">
+      
+      <!-- MENSAJE MUY VISIBLE DE CONFIRMACIÓN EN COCINA -->
+      <div class="bg-green-500 text-neutral-950 p-4 rounded-2xl shadow-xl text-center">
+        <div class="flex items-center justify-center gap-2 font-black text-xl leading-tight">
+          <i data-lucide="check-circle-2" class="w-7 h-7 flex-shrink-0"></i>
+          <span>¡TU PEDIDO YA ESTÁ EN COCINA!</span>
         </div>
-
-        <div id="ticket-display-items" class="py-4 border-b-2 border-dashed border-neutral-300 space-y-2.5 text-xs"></div>
-
-        <div class="pt-4 flex justify-between items-center">
-          <span class="font-bold text-sm">TOTAL A PAGAR:</span>
-          <span id="ticket-display-total" class="font-black text-2xl">$0.00</span>
-        </div>
-
-        <p class="text-[10px] text-center text-neutral-500 mt-4">
-          Guarda tu número de ticket por si deseas pedir algo más o muéstralo al mesero.
+        <p class="text-sm font-bold mt-1 opacity-95">
+          Ya estamos preparando tu orden. Guarda tu número de ticket.
         </p>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="downloadTicketImage()" class="bg-yellow-400 hover:bg-yellow-300 text-neutral-950 font-black py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5">
-          <i data-lucide="download" class="w-4 h-4"></i> Guardar Imagen
+      <!-- DISEÑO DEL TICKET IMPRIMIBLE / CAPTURABLE (GRANDE Y CLARO PARA CELULAR) -->
+      <div id="printable-ticket" class="bg-white text-neutral-950 p-6 sm:p-7 rounded-3xl shadow-2xl border-t-8 border-yellow-400">
+        <div class="text-center border-b-2 border-dashed border-neutral-300 pb-5">
+          <h2 class="font-black text-2xl tracking-tight text-neutral-950">PAPA LOCA BURGER</h2>
+          <p class="text-sm font-semibold text-neutral-500 mt-0.5">¡El mejor sabor a la parrilla!</p>
+          
+          <div class="mt-4 bg-neutral-950 text-yellow-400 py-3 px-8 rounded-2xl inline-block shadow-md">
+            <span class="text-xs font-bold block uppercase tracking-widest text-neutral-300 mb-0.5">
+              Número de Ticket
+            </span>
+            <span id="ticket-display-code" class="text-5xl font-black tracking-wider leading-none">
+              000
+            </span>
+          </div>
+
+          <div class="mt-3">
+            <span id="ticket-display-table" class="inline-block bg-yellow-400 text-neutral-950 font-black text-base px-4 py-1 rounded-xl uppercase tracking-wide">
+              Para llevar
+            </span>
+          </div>
+          <p id="ticket-display-address" class="hidden text-sm font-bold text-neutral-700 mt-2 bg-neutral-100 p-2 rounded-xl"></p>
+        </div>
+
+        <!-- Lista de productos en letra grande -->
+        <div id="ticket-display-items" class="py-5 border-b-2 border-dashed border-neutral-300 space-y-3.5 text-base"></div>
+
+        <!-- Totales en letra grande -->
+        <div class="pt-4 space-y-2">
+          <div id="ticket-tip-row" class="hidden flex justify-between items-center text-base text-neutral-700">
+            <span class="font-bold">Propina incluida:</span>
+            <span id="ticket-display-tip" class="font-black">$0.00</span>
+          </div>
+          <div class="flex justify-between items-center pt-1">
+            <span class="font-black text-lg text-neutral-800">TOTAL A PAGAR:</span>
+            <span id="ticket-display-total" class="font-black text-4xl text-neutral-950">$0.00</span>
+          </div>
+        </div>
+
+        <p class="text-xs font-semibold text-center text-neutral-600 mt-5 bg-neutral-100 p-2.5 rounded-xl">
+          Guarda estos 3 dígitos por si deseas pedir algo más o muéstralo al mesero.
+        </p>
+      </div>
+
+      <!-- BOTONES DE ACCIÓN (WhatsApp solo aparece si es Para llevar / Domicilio) -->
+      <div id="ticket-actions-grid" class="grid grid-cols-1 gap-2.5">
+        <button onclick="downloadTicketImage()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-neutral-950 font-black py-4 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg">
+          <i data-lucide="download" class="w-5 h-5"></i> Guardar Imagen del Ticket
         </button>
-        <button onclick="sendWhatsApp()" class="bg-green-500 hover:bg-green-400 text-neutral-950 font-black py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5">
-          <i data-lucide="send" class="w-4 h-4"></i> Enviar WhatsApp
+        <button id="btn-ticket-whatsapp" onclick="sendWhatsApp()" class="hidden w-full bg-green-500 hover:bg-green-400 text-neutral-950 font-black py-4 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg">
+          <i data-lucide="send" class="w-5 h-5"></i> Enviar Pedido a Domicilio por WhatsApp
         </button>
       </div>
 
-      <button onclick="closeTicketModal()" class="w-full bg-neutral-800 text-neutral-300 py-3 rounded-xl text-xs font-bold">
+      <button onclick="closeTicketModal()" class="w-full bg-neutral-800 hover:bg-neutral-700 text-neutral-200 py-3.5 rounded-2xl text-sm font-bold">
         Cerrar y volver al menú
       </button>
     </div>
@@ -322,11 +418,12 @@
     let selectedProduct = null;
     let selectedVariant = null;
     let modalQty = 1;
-    let unitNotes = ['']; // Array de notas por unidad [nota1, nota2, ...]
+    let unitNotes = [''];
     let activeOrder = null;
     let generatedTicket = null;
     let kitchenUnlocked = false;
     let lockedTable = null;
+    let tipMode = 'none';
 
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
@@ -410,7 +507,6 @@
       }).join('');
     }
 
-    // Modal Producto en Grande
     function openProductModal(prodId) {
       selectedProduct = products.find(p => p.id === prodId);
       if (!selectedProduct) return;
@@ -430,7 +526,6 @@
       lucide.createIcons();
     }
 
-    // Renderizar cajas individuales de notas por cada unidad pedida
     function renderUnitNotesInputs() {
       const container = document.getElementById('unit-notes-container');
       let html = '';
@@ -481,19 +576,14 @@
 
     function updateUnitTextNote(unitIdx, val) {
       unitNotes[unitIdx] = val;
-      // Actualizar solo el estado visual de los chips sin perder el foco del input
-      renderUnitNotesInputsPreserveFocus(unitIdx, val);
-    }
-
-    function renderUnitNotesInputsPreserveFocus(focusedIdx, val) {
       const container = document.getElementById('unit-notes-container');
       const inputs = container.querySelectorAll('input[type="text"]');
-      const cursorPos = inputs[focusedIdx]?.selectionStart || val.length;
+      const cursorPos = inputs[unitIdx]?.selectionStart || val.length;
       renderUnitNotesInputs();
       const newInputs = container.querySelectorAll('input[type="text"]');
-      if (newInputs[focusedIdx]) {
-        newInputs[focusedIdx].focus();
-        newInputs[focusedIdx].setSelectionRange(cursorPos, cursorPos);
+      if (newInputs[unitIdx]) {
+        newInputs[unitIdx].focus();
+        newInputs[unitIdx].setSelectionRange(cursorPos, cursorPos);
       }
     }
 
@@ -535,7 +625,6 @@
       document.getElementById('product-modal').classList.add('hidden');
     }
 
-    // Agregar al carrito agrupando las piezas que tengan exactamente la misma preparación
     function confirmAddToCart() {
       if (!selectedProduct || !selectedVariant) return;
 
@@ -574,10 +663,10 @@
       document.getElementById('cart-badge-total').innerText = `$${total.toFixed(2)}`;
     }
 
-    // Buscar Ticket Existente
+    // Buscar Ticket Existente (3 dígitos)
     async function lookupTicket(e) {
       e.preventDefault();
-      const code = document.getElementById('existing-ticket-input').value.trim().toUpperCase();
+      const code = document.getElementById('existing-ticket-input').value.replace(/\D/g, '').trim();
       const msg = document.getElementById('ticket-search-msg');
       if (!code) return;
 
@@ -585,17 +674,28 @@
       msg.classList.remove('hidden');
       if (error || !data) {
         activeOrder = null;
-        msg.innerText = 'No encontramos ese ticket abierto. Verifica el código.';
+        msg.innerText = 'No encontramos ese número de ticket abierto. Verifica los 3 dígitos.';
       } else {
         activeOrder = data;
         document.getElementById('table-select').value = data.table_or_type;
         document.getElementById('cart-table-label').innerText = data.table_or_type;
-        msg.innerText = `Conectado al ticket ${data.ticket_code} (Acumulado: $${Number(data.total_amount).toFixed(2)})`;
+        msg.innerText = `Conectado al ticket #${data.ticket_code} (Acumulado: $${Number(data.total_amount).toFixed(2)})`;
       }
     }
 
-    // Carrito Modal
+    // Carrito Modal y Propina
     function openCartModal() {
+      const currentLoc = lockedTable || document.getElementById('table-select').value;
+      const addrBox = document.getElementById('delivery-address-box');
+      if (currentLoc === 'Para llevar') {
+        addrBox.classList.remove('hidden');
+        if (activeOrder?.delivery_address) {
+          document.getElementById('delivery-address-input').value = activeOrder.delivery_address;
+        }
+      } else {
+        addrBox.classList.add('hidden');
+      }
+
       renderCartItems();
       document.getElementById('cart-modal').classList.remove('hidden');
       lucide.createIcons();
@@ -603,6 +703,28 @@
 
     function closeCartModal() {
       document.getElementById('cart-modal').classList.add('hidden');
+    }
+
+    function selectTipMode(mode) {
+      tipMode = mode;
+      ['none', '10', '15', 'custom'].forEach(m => {
+        const btn = document.getElementById(`tip-btn-${m}`);
+        btn.className = m === mode
+          ? 'tip-btn py-2 rounded-xl text-xs font-bold border bg-yellow-400 text-neutral-950 border-yellow-400'
+          : 'tip-btn py-2 rounded-xl text-xs font-bold border bg-neutral-900 text-neutral-300 border-neutral-700';
+      });
+      document.getElementById('custom-tip-input-wrap').classList.toggle('hidden', mode !== 'custom');
+      updateCartTotalsDisplay();
+    }
+
+    function calculateTip(subtotal) {
+      if (tipMode === '10') return Math.round(subtotal * 0.10 * 100) / 100;
+      if (tipMode === '15') return Math.round(subtotal * 0.15 * 100) / 100;
+      if (tipMode === 'custom') {
+        const val = parseFloat(document.getElementById('custom-tip-input').value);
+        return isNaN(val) || val < 0 ? 0 : val;
+      }
+      return 0;
     }
 
     function renderCartItems() {
@@ -624,16 +746,26 @@
         </div>
       `).join('');
 
+      updateCartTotalsDisplay();
+    }
+
+    function updateCartTotalsDisplay() {
       const subtotal = cart.reduce((s, i) => s + i.unit_price * i.quantity, 0);
+      const tip = calculateTip(subtotal);
+      const orderTotal = subtotal + tip;
+
+      document.getElementById('tip-amount-preview').innerText = `$${tip.toFixed(2)}`;
       document.getElementById('cart-modal-subtotal').innerText = `$${subtotal.toFixed(2)}`;
+      document.getElementById('cart-modal-tip').innerText = `$${tip.toFixed(2)}`;
+      document.getElementById('cart-modal-order-total').innerText = `$${orderTotal.toFixed(2)}`;
 
       const banner = document.getElementById('active-order-banner');
       const accRow = document.getElementById('cart-accumulated-row');
       if (activeOrder) {
         banner.classList.remove('hidden');
-        banner.innerHTML = `Sumando a tu ticket abierto <strong>${activeOrder.ticket_code}</strong> (Anterior: $${Number(activeOrder.total_amount).toFixed(2)})`;
+        banner.innerHTML = `Sumando a tu ticket abierto <strong>#${activeOrder.ticket_code}</strong> (Anterior: $${Number(activeOrder.total_amount).toFixed(2)})`;
         accRow.classList.remove('hidden');
-        document.getElementById('cart-modal-accumulated').innerText = `$${(Number(activeOrder.total_amount) + subtotal).toFixed(2)}`;
+        document.getElementById('cart-modal-accumulated').innerText = `$${(Number(activeOrder.total_amount) + orderTotal).toFixed(2)}`;
       } else {
         banner.classList.add('hidden');
         accRow.classList.add('hidden');
@@ -648,7 +780,18 @@
       else renderCartItems();
     }
 
-    // Confirmar Pedido y Generar Ticket
+    async function generateUnique3DigitCode() {
+      const { data: openOrders } = await sb.from('pl_orders').select('ticket_code').neq('status', 'Pagado');
+      const used = new Set((openOrders || []).map(o => o.ticket_code));
+      let code;
+      let attempts = 0;
+      do {
+        code = String(Math.floor(100 + Math.random() * 900));
+        attempts++;
+      } while (used.has(code) && attempts < 50);
+      return code;
+    }
+
     async function submitOrder() {
       if (cart.length === 0) return;
       const btn = document.getElementById('btn-submit-order');
@@ -657,21 +800,36 @@
 
       try {
         const subtotal = cart.reduce((s, i) => s + i.unit_price * i.quantity, 0);
+        const tip = calculateTip(subtotal);
+        const orderTotal = subtotal + tip;
         const tableOrType = lockedTable || document.getElementById('table-select').value;
-        let orderId, ticketCode, finalTotal, isAddon = false;
+        const deliveryAddress = tableOrType === 'Para llevar'
+          ? document.getElementById('delivery-address-input').value.trim()
+          : null;
+
+        let orderId, ticketCode, finalTotal, finalTip, isAddon = false;
 
         if (activeOrder) {
           orderId = activeOrder.id;
           ticketCode = activeOrder.ticket_code;
-          finalTotal = Number(activeOrder.total_amount) + subtotal;
+          finalTip = Number(activeOrder.tip_amount || 0) + tip;
+          finalTotal = Number(activeOrder.total_amount) + orderTotal;
           isAddon = true;
-          await sb.from('pl_orders').update({ total_amount: finalTotal, status: 'Pendiente' }).eq('id', orderId);
+          await sb.from('pl_orders').update({
+            total_amount: finalTotal,
+            tip_amount: finalTip,
+            delivery_address: deliveryAddress || activeOrder.delivery_address,
+            status: 'Pendiente'
+          }).eq('id', orderId);
         } else {
-          ticketCode = 'PL-' + Math.floor(100 + Math.random() * 900);
-          finalTotal = subtotal;
+          ticketCode = await generateUnique3DigitCode();
+          finalTip = tip;
+          finalTotal = orderTotal;
           const { data: newOrder, error } = await sb.from('pl_orders').insert([{
             ticket_code: ticketCode,
             table_or_type: tableOrType,
+            delivery_address: deliveryAddress,
+            tip_amount: finalTip,
             status: 'Pendiente',
             total_amount: finalTotal
           }]).select().single();
@@ -695,6 +853,8 @@
         activeOrder = fullOrder;
 
         cart = [];
+        selectTipMode('none');
+        document.getElementById('custom-tip-input').value = '';
         updateCartUI();
         closeCartModal();
         showTicketModal(fullOrder);
@@ -702,7 +862,7 @@
         alert('Error al enviar pedido: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Confirmar Pedido y Generar Ticket';
+        btn.innerText = 'Confirmar Pedido y Enviar a Cocina';
       }
     }
 
@@ -711,15 +871,49 @@
       document.getElementById('ticket-display-table').innerText = order.table_or_type;
       document.getElementById('ticket-display-total').innerText = `$${Number(order.total_amount).toFixed(2)}`;
 
+      const addrEl = document.getElementById('ticket-display-address');
+      if (order.delivery_address) {
+        addrEl.innerText = `Entrega: ${order.delivery_address}`;
+        addrEl.classList.remove('hidden');
+      } else {
+        addrEl.classList.add('hidden');
+      }
+
+      const tipVal = Number(order.tip_amount || 0);
+      const tipRow = document.getElementById('ticket-tip-row');
+      if (tipVal > 0) {
+        document.getElementById('ticket-display-tip').innerText = `$${tipVal.toFixed(2)}`;
+        tipRow.classList.remove('hidden');
+      } else {
+        tipRow.classList.add('hidden');
+      }
+
+      // Renderizar cada platillo con letra grande y alto contraste
       document.getElementById('ticket-display-items').innerHTML = (order.pl_order_items || []).map(i => `
-        <div>
-          <div class="flex justify-between gap-2">
-            <span><strong>${i.quantity}x</strong> ${i.product_name} (${i.variant_name})</span>
-            <span class="font-bold">$${(i.quantity * Number(i.unit_price)).toFixed(2)}</span>
+        <div class="pb-2 border-b border-neutral-100 last:border-b-0 last:pb-0">
+          <div class="flex justify-between items-start gap-3">
+            <div class="leading-snug">
+              <span class="font-black text-lg text-neutral-950">${i.quantity}x ${i.product_name}</span>
+              <span class="block text-sm font-semibold text-neutral-600">${i.variant_name}</span>
+            </div>
+            <span class="font-black text-lg text-neutral-950 whitespace-nowrap">
+              $${(i.quantity * Number(i.unit_price)).toFixed(2)}
+            </span>
           </div>
-          ${i.notes ? `<div class="text-[11px] font-bold text-neutral-700 pl-4">* Nota: ${i.notes}</div>` : ''}
+          ${i.notes ? `
+            <div class="mt-1.5 inline-block bg-red-100 text-red-800 font-black text-xs px-2.5 py-1 rounded-lg uppercase">
+              ⚠️ ${i.notes}
+            </div>
+          ` : ''}
         </div>
       `).join('');
+
+      const waBtn = document.getElementById('btn-ticket-whatsapp');
+      if (order.table_or_type === 'Para llevar') {
+        waBtn.classList.remove('hidden');
+      } else {
+        waBtn.classList.add('hidden');
+      }
 
       document.getElementById('header-ticket-code').innerText = order.ticket_code;
       document.getElementById('btn-reopen-ticket').classList.remove('hidden');
@@ -737,7 +931,7 @@
 
     async function downloadTicketImage() {
       const el = document.getElementById('printable-ticket');
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' });
+      const canvas = await html2canvas(el, { scale: 3, backgroundColor: '#ffffff' });
       const link = document.createElement('a');
       link.download = `Ticket-${generatedTicket.ticket_code}.png`;
       link.href = canvas.toDataURL('image/png');
@@ -750,7 +944,11 @@
       const lines = generatedTicket.pl_order_items.map(
         i => `• ${i.quantity}x ${i.product_name} (${i.variant_name})${i.notes ? ` [⚠️ ${i.notes}]` : ' [Con todo]'} - $${(i.quantity * Number(i.unit_price)).toFixed(2)}`
       ).join('\n');
-      const text = `🍔 *PAPA LOCA BURGER* 🌭\n🎟️ *TICKET:* ${generatedTicket.ticket_code}\n📍 *Ubicación:* ${generatedTicket.table_or_type}\n\n*Detalle:*\n${lines}\n\n💰 *TOTAL ACUMULADO: $${Number(generatedTicket.total_amount).toFixed(2)}*`;
+      const tipVal = Number(generatedTicket.tip_amount || 0);
+      const tipLine = tipVal > 0 ? `\n🙌 *Propina:* $${tipVal.toFixed(2)}` : '';
+      const addrLine = generatedTicket.delivery_address ? `\n🏠 *Dirección / Datos:* ${generatedTicket.delivery_address}` : '';
+
+      const text = `🍔 *PAPA LOCA BURGER* 🌭\n🎟️ *TICKET:* #${generatedTicket.ticket_code}\n📍 *Modalidad:* ${generatedTicket.table_or_type}${addrLine}\n\n*Detalle:*\n${lines}${tipLine}\n\n💰 *TOTAL A PAGAR: $${Number(generatedTicket.total_amount).toFixed(2)}*`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
     }
 
@@ -831,16 +1029,22 @@
 
       container.innerHTML = list.map(o => {
         const border = o.status === 'Pendiente' ? 'border-red-500' : o.status === 'Preparando' ? 'border-yellow-400' : 'border-green-500';
+        const tipVal = Number(o.tip_amount || 0);
         return `
           <div class="bg-neutral-900 border-2 ${border} rounded-2xl p-4 flex flex-col justify-between">
             <div>
               <div class="flex justify-between items-center border-b border-neutral-800 pb-3">
                 <div>
-                  <span class="text-xl font-black text-yellow-400">${o.ticket_code}</span>
+                  <span class="text-2xl font-black text-yellow-400">#${o.ticket_code}</span>
                   <p class="text-sm font-black text-white bg-neutral-800 px-2.5 py-0.5 rounded-md inline-block ml-2">${o.table_or_type}</p>
                 </div>
                 <span class="text-xs px-2.5 py-1 rounded-full font-bold bg-neutral-800">${o.status}</span>
               </div>
+              ${o.delivery_address ? `
+                <div class="mt-2 bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs px-2.5 py-1.5 rounded-lg">
+                  📍 <strong>Entrega:</strong> ${o.delivery_address}
+                </div>
+              ` : ''}
               <div class="py-3 space-y-3">
                 ${(o.pl_order_items || []).map(i => `
                   <div class="text-sm border-b border-neutral-800/60 pb-2 last:border-b-0 last:pb-0">
@@ -865,8 +1069,14 @@
               </div>
             </div>
             <div class="border-t border-neutral-800 pt-3 space-y-2">
+              ${tipVal > 0 ? `
+                <div class="flex justify-between text-xs text-yellow-400 font-bold">
+                  <span>Propina incluida:</span>
+                  <span>$${tipVal.toFixed(2)}</span>
+                </div>
+              ` : ''}
               <div class="flex justify-between font-black text-sm">
-                <span>Total:</span>
+                <span>Total a cobrar:</span>
                 <span class="text-green-400">$${Number(o.total_amount).toFixed(2)}</span>
               </div>
               <div class="grid grid-cols-3 gap-1.5 pt-1">
